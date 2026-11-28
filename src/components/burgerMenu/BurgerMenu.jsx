@@ -22,6 +22,7 @@ export default function BurgerMenu({onSkillsClick, onContactClick, onAboutClick,
             <RiMenuLine className={styles.openBtn} color='black' size={30} onClick={() => setIsOpen(true)} />
         </div>
         <div className={isOpen ? styles.open : styles.close} onClick={(() => setIsOpen(false))}>
+            <div className={styles.panel}>
             <p className={styles.closeBtn} >
                 <IoClose className={styles.closeIcon} color='black' size={30} onClick={() => setIsOpen(false)}/>
             </p>
@@ -32,6 +33,7 @@ export default function BurgerMenu({onSkillsClick, onContactClick, onAboutClick,
                 <li onClick={() => {onWorksClick(); setIsOpen(false)}} className={styles.link}>WORKS</li>
                 <li onClick={() => {onContactClick(); setIsOpen(false)}} className={styles.link}>CONTACT</li>
             </ul>
+            </div>
         </div>
     </div>
   )

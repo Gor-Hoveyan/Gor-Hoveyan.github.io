@@ -3,33 +3,53 @@
   z-index: 1;
 }
 
+// Full-screen backdrop: stays in place and only changes its background,
+// so it covers the whole screen at once instead of sliding in with the panel.
 .close,
 .open {
-  position: absolute;
+  position: fixed;
   top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
+  overflow: hidden;
+  z-index: 1001;
 }
 
 .close {
-  transform: translateX(-800px);
-  transition-duration: 0.8s;
-  background-color: white;
+  background: transparent;
+  backdrop-filter: blur(0);
+  pointer-events: none;
+  // Fades out while the panel slides away
+  transition:
+    background 0.3s ease,
+    backdrop-filter 0.3s ease;
 }
 
 .open {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(2px);
+  // No transition on open: the backdrop appears immediately
+  transition: none;
+}
+
+// The white menu panel is the only part that slides
+.panel {
+  position: relative;
+  height: 100vh;
+  width: 70vw;
+  background: white;
+  transform: translateX(-100%);
+  transition: transform 0.8s;
+}
+
+.open .panel {
   transform: translateX(0);
-  transition-duration: 0.8s;
-  position: fixed;
-  overflow-y: hidden;
-  z-index: 1001;
 }
 
 .list {
   height: 100vh;
-  width: 70vw;
+  width: 100%;
   background: white;
   padding-left: 15%;
   padding-top: 10%;
