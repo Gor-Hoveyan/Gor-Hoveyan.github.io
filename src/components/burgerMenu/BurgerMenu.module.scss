@@ -1,109 +1,297 @@
+@import "./../../App.module.scss";
+
+$accent: #6e07f3;
+$bar-height: 56px;
+$pointer: url("./../../assets/images/pointer.svg"), auto;
+
 .main {
-  position: fixed;
-  z-index: 1;
+  button,
+  a,
+  svg,
+  path {
+    cursor: $pointer;
+  }
+
+  // :where() keeps this reset at zero specificity so component
+  // classes (.name, .link, ...) can set their own fonts
+  :where(button) {
+    background: none;
+    border: none;
+    font: inherit;
+    color: inherit;
+  }
 }
 
-// Full-screen backdrop: stays in place and only changes its background,
-// so it covers the whole screen at once instead of sliding in with the panel.
-.close,
-.open {
+// Top bar: always visible on mobile
+.bar {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
+  right: 0;
+  height: $bar-height;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 0 8px;
+  background: rgba(255, 255, 255, 1);
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+
+// Hide the bar while the drawer is open
+.isOpen .bar {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Same as the desktop header name
+.name {
+  @include heading-style;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+// Animated hamburger -> X
+.toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.2s ease;
+
+  &:active {
+    background: rgba($accent, 0.08);
+  }
+
+  span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: #141414;
+    transition:
+      transform 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease,
+      width 0.35s ease;
+  }
+
+  span:nth-child(2) {
+    width: 16px;
+    margin-right: 6px;
+  }
+}
+
+.isOpen .toggle span {
+  &:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  &:nth-child(2) {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  &:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+// Dim + blur behind the panel
+.backdrop {
+  position: fixed;
+  inset: 0;
   z-index: 1001;
+  background: rgba(10, 10, 20, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.isOpen .backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// Full-height drawer that slides in from the left, over the bar
+.panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1002;
+  width: min(82vw, 340px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 28px;
+  background: #fff;
+  border-radius: 0 24px 24px 0;
+  box-shadow: 24px 0 48px -12px rgba(0, 0, 0, 0.25);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s linear 0.45s;
+}
+
+.isOpen .panel {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.panelHeader {
+  height: $bar-height;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  // Line the close button up with the menu button in the bar
+  margin-left: -16px;
+  margin-bottom: 8px;
 }
 
 .close {
-  background: transparent;
-  backdrop-filter: blur(0);
-  pointer-events: none;
-  // Fades out while the panel slides away
-  transition:
-    background 0.3s ease,
-    backdrop-filter 0.3s ease;
-}
-
-.open {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(2px);
-  // No transition on open: the backdrop appears immediately
-  transition: none;
-}
-
-// The white menu panel is the only part that slides
-.panel {
-  position: relative;
-  height: 100vh;
-  width: 70vw;
-  background: white;
-  transform: translateX(-100%);
-  transition: transform 0.8s;
-}
-
-.open .panel {
-  transform: translateX(0);
-}
-
-.list {
-  height: 100vh;
-  width: 100%;
-  background: white;
-  padding-left: 15%;
-  padding-top: 10%;
-  list-style: none;
-  font-size: large;
-}
-
-.closeBtn,
-.link {
-  background-color: white;
-  width: 70%;
-}
-
-.link {
-  border-bottom: 1px solid rgb(230, 230, 230);
-  margin: 50px 0;
-  cursor: url("./../../assets/images/pointer.svg"), auto;
-  text-align: center;
-  padding-bottom: 15px;
-}
-
-.closeBtn {
-  padding-left: 15px;
-  padding-top: 15px;
-  width: 70%;
-  position: absolute;
-}
-
-.closeBtn {
-  svg,
-  path {
-    cursor: url("./../../assets/images/pointer.svg"), auto;
-  }
-}
-
-.openBtn {
-  cursor: url("./../../assets/images/pointer.svg"), auto;
-  path,
-  svg {
-    cursor: url("./../../assets/images/pointer.svg"), auto;
-  }
-}
-
-.openBtnBg {
-  background: rgba(255, 255, 255, 0.7);
-  border-bottom-right-radius: 50%;
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 26px;
+  color: #141414;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+
+  &:hover,
+  &:active {
+    background: rgba($accent, 0.08);
+    color: $accent;
+  }
 }
 
-@media (min-width: 800px) {
+.list {
+  list-style: none;
+
+  li {
+    border-bottom: 1px solid rgb(238, 238, 242);
+  }
+}
+
+// Items fade/slide in one after another
+.list li,
+.footer {
+  opacity: 0;
+  transform: translateX(-12px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.isOpen .list li,
+.isOpen .footer {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.4s ease calc(0.12s + var(--i) * 0.05s),
+    transform 0.4s ease calc(0.12s + var(--i) * 0.05s);
+}
+
+.link {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 18px 4px;
+  text-align: left;
+  color: #141414;
+  transition:
+    color 0.2s ease,
+    padding-left 0.25s ease;
+
+  &:hover,
+  &:active {
+    color: $accent;
+    padding-left: 10px;
+  }
+}
+
+.index {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: $accent;
+  opacity: 0.7;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: $accent;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 8px 20px -6px rgba($accent, 0.6);
+  transition: transform 0.2s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.socials {
+  display: flex;
+  gap: 8px;
+
+  a {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #141414;
+    background: rgb(244, 243, 248);
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+    &:hover,
+    &:active {
+      background: rgba($accent, 0.12);
+      color: $accent;
+    }
+  }
+}
+
+@media (min-width: 801px) {
   .main {
     display: none;
   }
