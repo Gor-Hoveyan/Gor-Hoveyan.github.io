@@ -1,9 +1,9 @@
 import React, { forwardRef, useState } from "react";
 import styles from "./Works.module.scss";
 import quizPlatformImg from "./../../assets/images/quiz-platform.webp";
-import minesweeperImg from "./../../assets/images/minesweeper.webp";
+// import minesweeperImg from "./../../assets/images/minesweeper.webp";
 import radioTimeMachineImg from "./../../assets/images/radioTimeMachine.webp";
-import cryptoImg from "./../../assets/images/crypto1.webp";
+// import cryptoImg from "./../../assets/images/crypto1.webp";
 import ViewImage from "../viewImage/ViewImage";
 import WorkItem from "../workItem/WorkItem";
 import Container from "../container/Container";
@@ -46,6 +46,7 @@ const projects = [
     gitHubUrl: "https://github.com/Gor-Hoveyan/radio-time-machine",
     deploymentUrl: "https://radio-time-machine.vercel.app/",
   },
+  /* Hidden for now; uncomment (along with the image imports above) to restore.
   {
     name: "Crypto Tracker",
     description: (
@@ -84,6 +85,7 @@ const projects = [
     gitHubUrl: "https://github.com/Gor-Hoveyan/minesweeper",
     deploymentUrl: "https://minesweeper-nine-tau.vercel.app/",
   },
+  */
 ];
 
 const Works = forwardRef((props, ref) => {
